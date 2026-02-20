@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>前任挽回概率深度测试 · 进阶版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════
+       CSS 变量 — 莫兰迪色系
+    ══════════════════════════════════════════ */
+    :root {
+      --bg:         #f2ede8;
+      --card:       #faf8f5;
+      --card2:      #f7f3ef;
+
+      --rose:       #c9938a;
+      --rose-s:     #f0e0dc;
+      --rose-d:     #b07e75;
+
+      --blue:       #8597a8;
+      --blue-s:     #d8e4ed;
+      --blue-d:     #6a7f90;
+
+      --sage:       #9aaa98;
+      --sage-s:     #dce8da;
+      --sage-d:     #7d9079;
+
+      --warm:       #c2a882;
+      --warm-s:     #ecddd0;
+      --warm-d:     #a68e6a;
+
+      --clay:       #b8937e;
+      --text:       #3d3535;
+      --text-2:     #6b5c5c;
+      --muted:      #9c8c8c;
+      --border:     #e0d6ce;
+      --shadow:     rgba(61,53,53,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 10% 10%, rgba(201,147,138,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 90% 80%, rgba(133,151,168,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(194,168,130,0.07) 0%, transparent 70%);
+    }
+
+    /* ── 全局版心 ── */
+    #app {
+      width: 100%;
+      max-width: 600px;
+      padding-top: 1rem;
+    }
+
+    /* ── 卡片 ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2.4rem 2.2rem;
+      box-shadow: 0 12px 40px var(--shadow), 0 2px 8px rgba(61,53,53,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,147,138,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── 动画 ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes ringFill {
+      from { stroke-dashoffset: 339; }
+    }
+
+    .anim-fade-up  { animation: fadeUp  0.5s cubic-bezier(.22,1,.36,1) both; }
+    .anim-scale-in { animation: scaleIn 0.4s cubic-bezier(.22,1,.36,1) both; }
+    .anim-fade-in  { animation: fadeIn  0.4s ease both; }
+
+    .anim-delay-1 { animation-delay: 0.08s; }
+    .anim-delay-2 { animation-delay: 0.16s; }
+    .anim-delay-3 { animation-delay: 0.24s; }
+    .anim-delay-4 { animation-delay: 0.32s; }
+    .anim-delay-5 { animation-delay: 0.4s; }
+
+    /* ── 进度条 ── */
+    .progress-wrap {
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── 阶段标签 ── */
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.22rem 0.8rem;
+      border-radius: 99px;
+      margin-bottom: 1.5rem;
+    }
+    .phase-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+    }
+
+    /* ── 封面大标题 ── */
+    .cover-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(1.6rem, 5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    /* ── 分割线 ── */
+    .divider {
+      width: 36px;
+      height: 2px;
+      border-radius: 99px;
+      margin: 1rem 0;
+    }
+
+    /* ── 性别选择按钮 ── */
+    .gender-btn {
+      flex: 1;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1.4rem 1rem;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.25s ease;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    .gender-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    .gender-btn.selected {
+      border-color: var(--rose);
+      background: var(--rose-s);
+    }
+    .gender-btn .gender-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .gender-btn .gender-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── 年龄段按钮 ── */
+    .age-btn {
+      padding: 0.6rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-2);
+      transition: all 0.2s ease;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    .age-btn:hover { border-color: var(--blue); background: var(--blue-s); }
+    .age-btn.selected { border-color: var(--blue); background: var(--blue-s); color: var(--blue-d); font-weight: 500; }
+
+    /* ── 题目选项 ── */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.2rem;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.18s, box-shadow 0.2s;
+      margin-bottom: 0.7rem;
+      font-family: 'Noto Sans SC', sans-serif;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      position: relative;
+    }
+    .option-btn:hover {
+      border-color: var(--rose);
+      background: var(--rose-s);
+      transform: translateX(5px);
+      box-shadow: 0 4px 16px rgba(201,147,138,0.15);
+    }
+    .option-btn:active { transform: scale(0.985); }
+    .option-btn.selected-flash {
+      border-color: var(--sage);
+      background: var(--sage-s);
+    }
+    .option-letter {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* ── 题目标题 ── */
+    .question-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 1.4rem;
+    }
+
+    /* ── 维度标签 ── */
+    .dimension-tag {
+      font-size: 0.72rem;
+      padding: 0.18rem 0.65rem;
+      border-radius: 99px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      display: inline-block;
+      margin-bottom: 0.9rem;
+    }
+
+    /* ── SVG 分数环 ── */
+    .score-svg circle.track { fill: none; stroke: var(--border); stroke-width: 10; }
+    .score-svg circle.fill  {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      animation: ringFill 1.2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    /* ── 结果方法论卡片 ── */
+    .method-card {
+      border-radius: 18px;
+      padding: 1.3rem 1.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .method-card::after {
+      content: '"';
+      position: absolute;
+      bottom: -10px; right: 12px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 5rem;
+      color: rgba(0,0,0,0.04);
+      line-height: 1;
+    }
+
+    /* ── 建议列表 ── */
+    .tip-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-bottom: 0.8rem;
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+    .tip-icon {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    /* ── 主按钮 ── */
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 99px;
+      padding: 0.85rem 2.4rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-family: 'Noto Sans SC', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: all 0.25s ease;
+    }
+    .btn-main:hover { transform: translateY(-2px); }
+    .btn-main:active { transform: scale(0.97); }
+
+    .btn-rose {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--warm) 100%);
+      color: white;
+      box-shadow: 0 6px 20px rgba(201,147,138,0.45);
+    }
+    .btn-rose:hover { box-shadow: 0 10px 28px rgba(201,147,138,0.55); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-outline:hover { border-color: var(--rose); color: var(--rose); }
+
+    /* ── 信息统计栏 ── */
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .stat-num {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── 响应式 ── */
+    @media (max-width: 480px) {
+      .card { padding: 1.8rem 1.4rem; border-radius: 22px; }
+      body  { padding: 1rem 0.75rem 3rem; }
+    }
+
+    /* ── 滚动条美化 ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  </style>
+</head>
+
+<body>
+<div id="app"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   ① 男性题库（20题）
+   侧重：对方情绪价值、男方改变执行力、对方抗拒程度
+════════════════════════════════════════════════════════ */
+const maleQuestions = [
+  {
+    dim: '分手核心原因',
+    text: '你们分手最主要的原因是什么？',
+    opts: [
+      { text: '我有出轨/欺骗/家暴等原则性问题', score: 0 },
+      { text: '长期争吵，她说我不懂她、不在乎她感受', score: 3 },
+      { text: '一次激烈争吵后，她冲动提出分手', score: 4 },
+      { text: '外部压力（异地/家庭/经济），并非感情本身', score: 5 },
+    ]
+  },
+  {
+    dim: '情绪价值',
+    text: '恋爱期间，你给她的情绪价值如何？',
+    opts: [
+      { text: '几乎不回应她的情绪，觉得那是"矫情"', score: 0 },
+      { text: '偶尔关心，但更多时候忽略她的感受', score: 2 },
+      { text: '会哄她，但有时控制不住脾气', score: 3 },
+      { text: '一直在尽力理解和照顾她的情绪', score: 5 },
+    ]
+  },
+  {
+    dim: '分手时长',
+    text: '正式分手到现在有多久了？',
+    opts: [
+      { text: '不到 1 个月', score: 2 },
+      { text: '1 ～ 3 个月', score: 5 },
+      { text: '3 ～ 6 个月', score: 4 },
+      { text: '半年以上', score: 2 },
+    ]
+  },
+  {
+    dim: '对方态度',
+    text: '她分手后对你的整体态度是？',
+    opts: [
+      { text: '拉黑删除，明确表示不想再联系', score: 0 },
+      { text: '冷漠疏离，回复极短或不回复', score: 1 },
+      { text: '保持基本礼貌，偶尔回复', score: 3 },
+      { text: '像朋友一样正常聊，有时主动找我', score: 5 },
+    ]
+  },
+  {
+    dim: '联系频率',
+    text: '分手后你们实际的联系状态？',
+    opts: [
+      { text: '完全断联', score: 0 },
+      { text: '我主动，她偶尔回应', score: 2 },
+      { text: '双方都有主动，频率较低', score: 4 },
+      { text: '日常都在聊，关系没有明显恶化', score: 5 },
+    ]
+  },
+  {
+    dim: '自我改变',
+    text: '分手后，你有没有针对她提过的问题做出实质改变？',
+    opts: [
+      { text: '没有，我觉得是她的问题', score: 0 },
+      { text: '想改但没有坚持下来', score: 1 },
+      { text: '在某些方面有明显进步', score: 3 },
+      { text: '全面反思并持续改变，外在内在都有提升', score: 5 },
+    ]
+  },
+  {
+    dim: '需求感控制',
+    text: '分手后你联系她时，能做到控制需求感吗？',
+    opts: [
+      { text: '做不到，经常追问她"我们还有没有机会"', score: 0 },
+      { text: '偶尔控制不住说出挽回的话', score: 2 },
+      { text: '基本克制，但内心很焦虑', score: 3 },
+      { text: '保持淡定，不主动提挽回', score: 5 },
+    ]
+  },
+  {
+    dim: '挽回行为',
+    text: '你分手后做过哪些挽回行为？',
+    opts: [
+      { text: '疯狂发消息、堵门、哭着求复合', score: 0 },
+      { text: '发过长篇道歉信或表白，但克制了大部分行为', score: 2 },
+      { text: '只是正常联系，没有明显的挽回举动', score: 4 },
+      { text: '基本保持冷静，走"断联修炼"路线', score: 5 },
+    ]
+  },
+  {
+    dim: '对方现状',
+    text: '她目前的感情状态是？',
+    opts: [
+      { text: '已经有新男友，且关系看起来稳定', score: 0 },
+      { text: '有暧昧对象，但尚未正式在一起', score: 1 },
+      { text: '单身，但表现出对新感情有兴趣', score: 2 },
+      { text: '单身，状态低落或偶尔提起我们', score: 5 },
+    ]
+  },
+  {
+    dim: '怀念信号',
+    text: '她有没有表现出对这段关系的留恋信号？',
+    opts: [
+      { text: '完全没有，态度非常坚决', score: 0 },
+      { text: '偶尔点赞我的动态，但没有主动联系', score: 2 },
+      { text: '提起过我们共同的美好回忆', score: 4 },
+      { text: '明确说过"舍不得""当时不该分"等话', score: 5 },
+    ]
+  },
+  {
+    dim: '关系基础',
+    text: '你们恋爱时的感情基础如何？',
+    opts: [
+      { text: '关系动荡，争吵远多于甜蜜', score: 0 },
+      { text: '普通，有感情但没有特别深刻的连接', score: 2 },
+      { text: '整体不错，她说过我是她重要的人', score: 4 },
+      { text: '深刻，是彼此生命中少有的理解者', score: 5 },
+    ]
+  },
+  {
+    dim: '恋爱时长',
+    text: '你们在一起多久？',
+    opts: [
+      { text: '不到 3 个月', score: 1 },
+      { text: '3 个月 ～ 1 年', score: 3 },
+      { text: '1 ～ 3 年', score: 5 },
+      { text: '3 年以上', score: 4 },
+    ]
+  },
+  {
+    dim: '朋友圈形象',
+    text: '分手后你的社交形象/状态如何？',
+    opts: [
+      { text: '发了大量低落的动态，让她感到压力', score: 0 },
+      { text: '基本没发，沉寂中', score: 2 },
+      { text: '维持正常，偶尔发生活动态', score: 3 },
+      { text: '有明显变好的趋势：健身、社交、出行', score: 5 },
+    ]
+  },
+  {
+    dim: '共同圈子',
+    text: '你们是否有共同的朋友圈或社交场合？',
+    opts: [
+      { text: '没有，分手后基本不会遇到', score: 1 },
+      { text: '极少，偶尔通过别人知道对方动态', score: 2 },
+      { text: '有，朋友知道我们分手，中间人可以帮忙', score: 4 },
+      { text: '经常在同一场合，自然接触机会多', score: 5 },
+    ]
+  },
+  {
+    dim: '分手理性程度',
+    text: '你对这段感情的分析和复盘程度？',
+    opts: [
+      { text: '完全沉浸在痛苦里，无法客观看待', score: 0 },
+      { text: '大概知道问题在哪，但还是会反复纠结', score: 2 },
+      { text: '能客观分析，知道自己该改变什么', score: 4 },
+      { text: '已经完成深度复盘，有清晰的行动计划', score: 5 },
+    ]
+  },
+  {
+    dim: '对方性格',
+    text: '她是一个什么样性格的人？',
+    opts: [
+      { text: '极为强势、偏执，分手后不会回头', score: 0 },
+      { text: '独立理性，感性时少，边界感强', score: 2 },
+      { text: '感性为主，重视感情，容易心软', score: 5 },
+      { text: '矛盾型：嘴硬心软，会闹但舍不得走', score: 4 },
+    ]
+  },
+  {
+    dim: '挽回动机',
+    text: '你想挽回她，最主要的原因是？',
+    opts: [
+      { text: '怕找不到更好的，或习惯了她的存在', score: 1 },
+      { text: '自尊心受挫，想证明她离开是错误的', score: 0 },
+      { text: '真心认为她适合自己，感情没有磨光', score: 4 },
+      { text: '深度反思后，确信能给她更好的关系', score: 5 },
+    ]
+  },
+  {
+    dim: '经济/事业',
+    text: '分手后你的事业/经济状态？',
+    opts: [
+      { text: '比恋爱时更差，生活一团糟', score: 0 },
+      { text: '和之前差不多', score: 2 },
+      { text: '有一定改善，开始为自己努力', score: 4 },
+      { text: '明显上升，对自己的未来更有方向感', score: 5 },
+    ]
+  },
+  {
+    dim: '过度挽回',
+    text: '你有没有做过让她感到"被骚扰"或压迫的行为？',
+    opts: [
+      { text: '有，不止一次（堵截、频繁消息、找她朋友传话）', score: 0 },
+      { text: '有过一两次，事后意识到不对', score: 1 },
+      { text: '基本没有，整体保持了体面', score: 4 },
+      { text: '完全没有，我一直保持了分寸感', score: 5 },
+    ]
+  },
+  {
+    dim: '综合判断',
+    text: '如果现在重新接触，你觉得她会怎样反应？',
+    opts: [
+      { text: '直接拒绝，甚至拉黑', score: 0 },
+      { text: '敷衍回应，态度消极', score: 1 },
+      { text: '正常接受，像普通朋友', score: 3 },
+      { text: '表现出一些欣喜或在意', score: 5 },
+    ]
+  },
+];
+
+/* ════════════════════════════════════════════════════════
+   ② 女性题库（20题）
+   侧重：情绪消耗/索取、托付心态、独立状态、对方安全感
+════════════════════════════════════════════════════════ */
+const femaleQuestions = [
+  {
+    dim: '分手核心原因',
+    text: '你们分手最主要的原因是什么？',
+    opts: [
+      { text: '他有出轨/家暴/欺骗等原则性问题', score: 0 },
+      { text: '他给的安全感越来越少，我觉得他不爱我了', score: 3 },
+      { text: '一次激烈争吵，我/他冲动提了分手', score: 4 },
+      { text: '外部压力（异地/家庭）或彼此都太累了', score: 5 },
+    ]
+  },
+  {
+    dim: '情绪索取',
+    text: '恋爱期间，你对他的情绪依赖程度如何？',
+    opts: [
+      { text: '高度依赖，经常需要他哄、不哄就吵架', score: 1 },
+      { text: '有一定依赖，但我也在尝试独立', score: 3 },
+      { text: '相对独立，偶尔需要安慰，不会过度索取', score: 5 },
+      { text: '非常独立，从来不主动要他哄', score: 4 },
+    ]
+  },
+  {
+    dim: '托付心态',
+    text: '你有没有把自己的快乐/价值感完全建立在这段关系上？',
+    opts: [
+      { text: '是的，他就是我的全部，没有他不知道怎么办', score: 0 },
+      { text: '占很大比重，分手后感觉世界都崩了', score: 1 },
+      { text: '有影响但还好，我有自己的生活重心', score: 4 },
+      { text: '没有，我一直保持着自己的独立性', score: 5 },
+    ]
+  },
+  {
+    dim: '分手时长',
+    text: '正式分手到现在有多久了？',
+    opts: [
+      { text: '不到 1 个月，刚刚经历', score: 2 },
+      { text: '1 ～ 3 个月', score: 5 },
+      { text: '3 ～ 6 个月', score: 4 },
+      { text: '半年以上', score: 2 },
+    ]
+  },
+  {
+    dim: '对方态度',
+    text: '他分手后对你的整体态度是？',
+    opts: [
+      { text: '拉黑删除，或态度非常决绝', score: 0 },
+      { text: '冷漠，回复很少或很短', score: 1 },
+      { text: '保持礼貌，会回复，但没有主动联系', score: 3 },
+      { text: '偶尔主动找我，或关心我的近况', score: 5 },
+    ]
+  },
+  {
+    dim: '对方安全感',
+    text: '恋爱中他的安全感问题主要表现在？',
+    opts: [
+      { text: '他本身就是回避型，从没给过安全感', score: 0 },
+      { text: '他给过，但我的焦虑不断耗尽了他的耐心', score: 2 },
+      { text: '他偶尔会不回消息，但总体还算在乎', score: 4 },
+      { text: '他一直给安全感，分手原因不在这里', score: 5 },
+    ]
+  },
+  {
+    dim: '自我提升',
+    text: '分手后，你现在整体的状态和成长如何？',
+    opts: [
+      { text: '一直在低谷，没有力气做任何事', score: 0 },
+      { text: '勉强正常生活，但内心还是很痛苦', score: 2 },
+      { text: '在努力恢复，工作/爱好/身材都有变化', score: 4 },
+      { text: '明显变好了，朋友说我现在状态比恋爱时更好', score: 5 },
+    ]
+  },
+  {
+    dim: '联系频率',
+    text: '分手后你们的联系状态？',
+    opts: [
+      { text: '完全断联', score: 0 },
+      { text: '我偶尔找他，他敷衍回应', score: 1 },
+      { text: '双方偶有联系，不紧密', score: 3 },
+      { text: '他有主动联系过我', score: 5 },
+    ]
+  },
+  {
+    dim: '需求感控制',
+    text: '分手后你能控制自己不去频繁找他吗？',
+    opts: [
+      { text: '完全控制不了，每天都在找他或关注他动态', score: 0 },
+      { text: '很难，会在情绪崩溃时找他寻求安慰', score: 1 },
+      { text: '基本克制，偶尔会主动', score: 3 },
+      { text: '保持得很好，他有时反而是主动的那个', score: 5 },
+    ]
+  },
+  {
+    dim: '挽回行为',
+    text: '分手后你做过哪些挽回行为？',
+    opts: [
+      { text: '多次哭着求他、连续发长消息或堵截他', score: 0 },
+      { text: '说过一次想复合，但被婉拒后没有继续纠缠', score: 3 },
+      { text: '没有明显挽回行为，主要在调整自己', score: 5 },
+      { text: '刻意冷处理/断联，走"变好让他后悔"路线', score: 4 },
+    ]
+  },
+  {
+    dim: '对方现状',
+    text: '他目前的感情状态？',
+    opts: [
+      { text: '有了新女友，关系看起来很稳定', score: 0 },
+      { text: '单身，但在积极约会', score: 1 },
+      { text: '单身，状态低落，有人说他提到我', score: 5 },
+      { text: '单身，表面平静，主动联系我过', score: 4 },
+    ]
+  },
+  {
+    dim: '关系基础',
+    text: '你们感情最好的时候，那段关系质量如何？',
+    opts: [
+      { text: '也只是普通，没有特别珍贵的连接', score: 1 },
+      { text: '还不错，有很多美好回忆', score: 4 },
+      { text: '非常深厚，他说我是他遇到的最重要的人', score: 5 },
+      { text: '动荡多于平静，争吵是常态', score: 0 },
+    ]
+  },
+  {
+    dim: '恋爱时长',
+    text: '你们在一起多久？',
+    opts: [
+      { text: '不到 3 个月', score: 1 },
+      { text: '3 个月 ～ 1 年', score: 3 },
+      { text: '1 ～ 3 年', score: 5 },
+      { text: '3 年以上', score: 4 },
+    ]
+  },
+  {
+    dim: '独立生活',
+    text: '分手后，你是否有属于自己的生活重心？',
+    opts: [
+      { text: '没有，脑子里全是他', score: 0 },
+      { text: '很少，大部分时间都在想这件事', score: 1 },
+      { text: '有一些，在慢慢建立新的生活节奏', score: 3 },
+      { text: '有，工作/兴趣/朋友都在正常运转', score: 5 },
+    ]
+  },
+  {
+    dim: '过度行为',
+    text: '分手后你有没有做过让他感到压力的事？',
+    opts: [
+      { text: '有，多次（频繁找他、找他朋友、查他动态后找茬）', score: 0 },
+      { text: '有一两次，让他烦过', score: 2 },
+      { text: '基本没有，保持了体面', score: 4 },
+      { text: '完全没有，我的克制让他反而觉得不习惯', score: 5 },
+    ]
+  },
+  {
+    dim: '反思深度',
+    text: '你对这段感情问题的认知程度？',
+    opts: [
+      { text: '认为主要是他的问题，我没有太大责任', score: 0 },
+      { text: '知道自己有问题，但还是会怪他', score: 1 },
+      { text: '能客观看待双方的问题，有所反思', score: 4 },
+      { text: '深度复盘，清楚知道自己要改变什么', score: 5 },
+    ]
+  },
+  {
+    dim: '他的性格',
+    text: '他是什么样的人，在感情里的角色？',
+    opts: [
+      { text: '回避型，从不主动，分手就是解脱', score: 0 },
+      { text: '理性克制，一旦决定很少回头', score: 1 },
+      { text: '感性，重感情，决定前会反复纠结', score: 5 },
+      { text: '矛盾型：嘴硬心软，可能表面强硬内心动摇', score: 4 },
+    ]
+  },
+  {
+    dim: '挽回动机',
+    text: '你想挽回他，最主要的原因？',
+    opts: [
+      { text: '怕找不到更好的，害怕孤独', score: 0 },
+      { text: '觉得自己付出太多，不甘心', score: 1 },
+      { text: '认真反思后，觉得他真的适合我', score: 4 },
+      { text: '知道问题所在，确信改变后关系会更健康', score: 5 },
+    ]
+  },
+  {
+    dim: '怀念信号',
+    text: '他有没有表现出对这段关系的怀念迹象？',
+    opts: [
+      { text: '没有，彻底消失', score: 0 },
+      { text: '偶尔点赞，没有主动联系', score: 2 },
+      { text: '提起过我们的回忆，或问过我的近况', score: 4 },
+      { text: '明显表达过不舍或后悔的情绪', score: 5 },
+    ]
+  },
+  {
+    dim: '综合判断',
+    text: '如果你现在重新出现在他生活里，你觉得他会？',
+    opts: [
+      { text: '直接回避或冷处理', score: 0 },
+      { text: '礼貌应付，毫无波澜', score: 1 },
+      { text: '正常接受，像普通朋友', score: 3 },
+      { text: '表现出一些惊喜或在意', score: 5 },
+    ]
+  },
+];
+
+/* ════════════════════════════════════════════════════════
+   ③ 结果配置（男女共用分区，文案略有差异）
+════════════════════════════════════════════════════════ */
+const resultConfig = {
+  male: [
+    {
+      min: 0, max: 24,
+      pct: 12,
+      label: '挽回概率极低',
+      labelColor: '#b89080',
+      labelBg:   '#f0e4de',
+      ringFrom: '#c9938a', ringTo: '#c2a882',
+      headline: '此刻最需要的，不是挽回，而是重建',
+      summary: '从你的回答来看，分手原因较为根本，对方态度明确，或你在分手后的行为已经消耗了大量信任。此时强行推进挽回，只会让对方更坚定离开的决心。',
+      method: '**该做的：** 立刻停止一切主动联系，进入至少 60 天的彻底断联期。利用这段时间集中改变她曾指出的核心问题——不是做给她看，而是真正内化。重新建立自己的社交圈和事业状态。**绝对不能做的：** 不要再找中间人传话、不要发道歉长信、不要在她朋友圈下方刷存在感。需求感越高，机会越小。如果缘分未尽，改变后的你自然会吸引她重新注意。',
+      tips: [
+        { icon: '🚫', text: '立即停止所有挽回行为，给彼此空间' },
+        { icon: '🔨', text: '集中精力解决她曾指出的那个"核心问题"' },
+        { icon: '💪', text: '用 60 天重建自己的外在和内在状态' },
+        { icon: '⏳', text: '如果 60 天后她没有主动，再评估是否接触' },
+      ]
+    },
+    {
+      min: 25, max: 45,
+      pct: 38,
+      label: '有一定机会，需要策略',
+      labelColor: '#8597a8',
+      labelBg:   '#d8e4ed',
+      ringFrom: '#8597a8', ringTo: '#9aaa98',
+      headline: '光存在，但需要耐心和方法',
+      summary: '你们之间还有一定情感基础，对方态度不算决绝。但目前直接表明挽回意图风险极高，更好的策略是通过行动建立新的吸引力，让她主动改变判断。',
+      method: '**该做的：** 以"低压朋友"身份维持每周 1-2 次的轻松联系，内容不涉及感情。同时展示可见的改变——健身照、新技能、事业进展都是好素材。制造一次自然的线下见面机会（共同朋友聚会最佳）。**绝对不能做的：** 不要急于表态，不要在聊天中暗示"我在等你"，不要问"你有没有想过我们"。耐心是这个阶段最重要的武器。',
+      tips: [
+        { icon: '💬', text: '以轻松话题保持低频联系，不谈感情' },
+        { icon: '🌱', text: '让朋友圈成为你改变的"证明"' },
+        { icon: '🤝', text: '寻找自然的线下接触机会' },
+        { icon: '🧘', text: '给自己设定 3 个月计划再评估进展' },
+      ]
+    },
+    {
+      min: 46, max: 62,
+      pct: 65,
+      label: '存在真实机会',
+      labelColor: '#9aaa98',
+      labelBg:   '#dce8da',
+      ringFrom: '#9aaa98', ringTo: '#8597a8',
+      headline: '时机正在成熟，稳步推进',
+      summary: '各项指标显示你们之间的感情基础扎实，对方态度尚未完全关闭，而你的自我改变也在进行中。现在是可以开始主动推进的阶段，但节奏至关重要。',
+      method: '**该做的：** 主动邀约一次轻松的线下见面（以共同爱好或兴趣为由，降低"约会"的压力感）。见面时展示你真实的成长，不是表演给她看。在合适的时机，用平静而真诚的方式开启一次关于"我们之间"的对话，聚焦"我改变了什么"而非"你有没有回心转意"。**绝对不能做的：** 不要急于求复合的承诺，不要在气氛好时过度试探。给她空间做决定。',
+      tips: [
+        { icon: '📅', text: '策划一次自然的线下见面，以兴趣为切入点' },
+        { icon: '💡', text: '谈话中展示反思，而不是追问结果' },
+        { icon: '🎯', text: '明确说出"我想重新来过"，不要让她猜' },
+        { icon: '🕊️', text: '给她时间考虑，不要当天逼问答案' },
+      ]
+    },
+    {
+      min: 63, max: 100,
+      pct: 85,
+      label: '挽回概率较高',
+      labelColor: '#c9938a',
+      labelBg:   '#f0e0dc',
+      ringFrom: '#c9938a', ringTo: '#c2a882',
+      headline: '你们之间，还有真实的可能性',
+      summary: '信号非常积极——感情基础深厚，你在分手后行为得体，自身状态有明显提升，对方也没有完全关上门。这种情况下，行动本身就是最有力的证明。',
+      method: '**该做的：** 择一个有意义的时机（节日、周年、她曾提过的场景），发起一次真诚的深谈。开门见山说："我认真思考过我们的问题，我想告诉你我具体改变了什么，以及我想认真地重新开始。"用事实说话，不用情绪施压。**绝对不能做的：** 不要在重要对话里哭诉过去，不要翻旧账，不要说"你当初也有错"。这一次，你需要展示的是成熟和方向感，而不是委屈。',
+      tips: [
+        { icon: '💌', text: '择时发起一次认真的当面深谈' },
+        { icon: '🗣️', text: '清晰表达反思内容和改变事实' },
+        { icon: '❤️', text: '用平静而坚定的语气表明意图' },
+        { icon: '✨', text: '无论结果如何，这是一份给自己的答案' },
+      ]
+    },
+  ],
+
+  female: [
+    {
+      min: 0, max: 24,
+      pct: 10,
+      label: '挽回概率极低',
+      labelColor: '#b89080',
+      labelBg:   '#f0e4de',
+      ringFrom: '#c9938a', ringTo: '#c2a882',
+      headline: '先照顾自己，再谈其他',
+      summary: '从测评结果来看，目前你的状态、分手的根本原因或对方的态度，让主动挽回的成本远大于收益。任何一段值得的感情，都需要你先站稳脚跟。',
+      method: '**该做的：** 进入 60 天断联期，把所有能量转向重建自我。列出在这段关系中你失去的东西——独立、爱好、朋友、自信，一项一项找回来。找一位信任的朋友或咨询师倾诉，而不是继续向他寻求情绪安慰。**绝对不能做的：** 不要以"想通了就分手"为由频繁联系，不要把自己的情绪账单转移给他，不要发深夜长消息。你的独立，是任何挽回的前提，也是你最强的吸引力。',
+      tips: [
+        { icon: '🚫', text: '立刻断联，停止情绪输出' },
+        { icon: '🌸', text: '把重心放在找回"分手前的自己"上' },
+        { icon: '💬', text: '找朋友/咨询师替代向他倾诉的习惯' },
+        { icon: '📖', text: '60 天后再冷静评估是否值得继续' },
+      ]
+    },
+    {
+      min: 25, max: 45,
+      pct: 35,
+      label: '有一定机会，但需调整',
+      labelColor: '#8597a8',
+      labelBg:   '#d8e4ed',
+      ringFrom: '#8597a8', ringTo: '#9aaa98',
+      headline: '机会存在，关键在于你的独立状态',
+      summary: '你们之间有感情基础，对方态度不算决绝。但你目前最大的障碍是"需求感"——如果他感受到你在等他，他反而会后退。独立才是最有力的挽回姿态。',
+      method: '**该做的：** 建立一套"不依赖他"的日常——新的爱好、朋友聚会、健身计划，让你的生活在他视野里真实地丰富起来。以轻松话题保持低频联系，不谈感情，不示弱，不刷存在感。偶尔展示一个他没见过的、充实独立的你。**绝对不能做的：** 不要在深夜找他倾诉、不要问"你有没有想我"、不要把自己的低谷状态展示给他看。安全感要由内而外，不是向外索取。',
+      tips: [
+        { icon: '💃', text: '建立真实丰富的个人生活，不是表演给他看' },
+        { icon: '📵', text: '减少主动联系，让他偶尔感受到你的"消失"' },
+        { icon: '🌟', text: '以共同话题切入，不谈感情走向' },
+        { icon: '🧩', text: '让他重新好奇"她现在怎么样了"' },
+      ]
+    },
+    {
+      min: 46, max: 62,
+      pct: 62,
+      label: '存在真实机会',
+      labelColor: '#9aaa98',
+      labelBg:   '#dce8da',
+      ringFrom: '#9aaa98', ringTo: '#8597a8',
+      headline: '条件正在成熟，是时候推进',
+      summary: '你的状态改善明显，对方的信号也相对积极。这个阶段的核心任务是：让他看见一个焕然一新但同时温暖从容的你——这比任何表白都更有说服力。',
+      method: '**该做的：** 主动发起一次线下见面，以轻松愉快的共同兴趣为由。见面时做到：好看、有趣、不提感情。让他在这次接触中自然感受到你的变化。如果氛围合适，在分别时说一句"和你在一起还是挺舒服的"——留悬念，而非表态。**绝对不能做的：** 不要在见面时翻旧账或试探他有没有喜欢别人。不要表现得过于殷勤，否则会消解你建立的独立形象。',
+      tips: [
+        { icon: '✨', text: '以好状态出现，让改变不言而喻' },
+        { icon: '😊', text: '见面氛围轻松，不谈"我们"的问题' },
+        { icon: '💬', text: '用一句暧昧留白的话结束见面' },
+        { icon: '🎯', text: '第二次见面后，可以考虑直接表达意图' },
+      ]
+    },
+    {
+      min: 63, max: 100,
+      pct: 82,
+      label: '挽回概率较高',
+      labelColor: '#c9938a',
+      labelBg:   '#f0e0dc',
+      ringFrom: '#c9938a', ringTo: '#c2a882',
+      headline: '你们之间，门还没有关上',
+      summary: '测评结果相当积极——你的独立状态良好、感情基础深厚、对方没有完全关闭。此时你需要的只是一次真诚而从容的行动。不是哀求，而是平等的邀约。',
+      method: '**该做的：** 选择一个你们都有美好回忆的话题作为切入点，自然地约他见面。见面时，用平静自信的语气说："我想告诉你，我思考了很多，我知道自己当时哪里做得不好。如果你愿意，我想认真地重新来过。"简洁，有力，不拖泥带水。**绝对不能做的：** 不要哭、不要说"你不答应我就怎样"、不要在他回应前就一直追问。说完，给他时间。你的从容，就是你最大的筹码。',
+      tips: [
+        { icon: '💌', text: '以共同回忆为切入点，发起见面邀约' },
+        { icon: '🗣️', text: '清晰说出你的意图，不要让他猜' },
+        { icon: '🕊️', text: '说完后给他空间，不要追问结果' },
+        { icon: '🌹', text: '你的从容和自信，是最有力的告白' },
+      ]
+    },
+  ]
+};
+
+/* ════════════════════════════════════════════════════════
+   ④ 状态管理
+════════════════════════════════════════════════════════ */
+const state = {
+  phase: 'cover',      // cover | info | quiz | result
+  gender: null,        // 'male' | 'female'
+  age: null,
+  currentQ: 0,
+  scores: [],
+  totalScore: 0,
+};
+
+function getQuestions() {
+  return state.gender === 'male' ? maleQuestions : femaleQuestions;
+}
+
+function getResult() {
+  const pool = resultConfig[state.gender];
+  return pool.find(r => state.totalScore >= r.min && state.totalScore <= r.max)
+         || pool[pool.length - 1];
+}
+
+/* ════════════════════════════════════════════════════════
+   ⑤ 渲染工具
+════════════════════════════════════════════════════════ */
+const app = document.getElementById('app');
+
+function setHTML(html) {
+  app.innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── 进度条 HTML ── */
+function progressHTML(current, total, gradFrom, gradTo) {
+  const w = Math.round((current / total) * 100);
+  const from = gradFrom || 'var(--rose)';
+  const to   = gradTo   || 'var(--blue)';
+  return `
+    <div class="progress-wrap">
+      <div class="progress-fill" style="width:${w}%; background:linear-gradient(90deg, ${from}, ${to});"></div>
+    </div>
+  `;
+}
+
+/* ════════════════════════════════════════════════════════
+   ⑥ 各页面渲染
+════════════════════════════════════════════════════════ */
+
+/* ── 封面 ── */
+function renderCover() {
+  setHTML(`
+    <div class="card anim-fade-up">
+
+      <!-- 装饰标签 -->
+      <div class="phase-badge anim-fade-up" style="background:var(--rose-s); color:var(--rose);">
+        <div class="phase-dot" style="background:var(--rose);"></div>
+        情感心理评测 · 进阶版
+      </div>
+
+      <!-- 主标题 -->
+      <h1 class="cover-title anim-fade-up anim-delay-1">
+        前任挽回概率<br/>深度心理测试
+      </h1>
+
+      <div class="divider anim-fade-up anim-delay-2" style="background:var(--warm);"></div>
+
+      <!-- 副文案 -->
+      <p class="anim-fade-up anim-delay-2" style="color:var(--muted); font-size:0.9rem; line-height:1.9; margin-bottom:1.6rem;">
+        根据你的性别，提供 <strong style="color:var(--text-2);">20 道专属题目</strong><br/>
+        涵盖分手原因、自我成长、对方态度等核心维度<br/>
+        结果包含概率分析与 <strong style="color:var(--text-2);">实操方法论</strong>
+      </p>
+
+      <!-- 数据统计 -->
+      <div class="anim-fade-up anim-delay-3" style="
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.1rem 1.4rem;
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        justify-content: space-around;
+      ">
+        <div class="stat-item">
+          <span class="stat-num" style="color:var(--rose);">20</span>
+          <span class="stat-label">道专属题</span>
+        </div>
+        <div style="width:1px; background:var(--border);"></div>
+        <div class="stat-item">
+          <span class="stat-num" style="color:var(--blue);">4</span>
+          <span class="stat-label">种结果区间</span>
+        </div>
+        <div style="width:1px; background:var(--border);"></div>
+        <div class="stat-item">
+          <span class="stat-num" style="color:var(--sage);">~5</span>
+          <span class="stat-label">分钟完成</span>
+        </div>
+      </div>
+
+      <!-- 按钮 -->
+      <div class="anim-fade-up anim-delay-4" style="text-align:center;">
+        <button class="btn-main btn-rose" onclick="goInfo()">开始测试 →</button>
+      </div>
+
+      <p class="anim-fade-up anim-delay-5" style="text-align:center; margin-top:1.2rem; font-size:0.72rem; color:var(--muted);">
+        测评结果仅供参考，请结合实际情况理性判断
+      </p>
+    </div>
+  `);
+}
+
+/* ── 基础信息页 ── */
+function renderInfo() {
+  const genderCheck = (g) => state.gender === g ? 'selected' : '';
+  const ageCheck    = (a) => state.age    === a ? 'selected' : '';
+  const ages = ['18岁以下', '18-22岁', '23-27岁', '28-32岁', '33岁以上'];
+  const agesHTML = ages.map(a => `
+    <button class="age-btn ${ageCheck(a)}" onclick="selectAge('${a}')">${a}</button>
+  `).join('');
+
+  setHTML(`
+    <div class="card anim-fade-up">
+
+      ${progressHTML(0, 1, 'var(--rose)', 'var(--blue)')}
+
+      <div class="phase-badge" style="background:var(--rose-s); color:var(--rose);">
+        <div class="phase-dot" style="background:var(--rose);"></div>
+        第一步 · 基础信息
+      </div>
+
+      <h2 style="font-family:'Noto Serif SC',serif; font-size:1.3rem; font-weight:600; margin-bottom:0.4rem; color:var(--text);">
+        先告诉我一些基本信息
+      </h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1.8rem; line-height:1.7;">
+        不同性别面临的感情困境有所不同，<br/>我们会为你提供更精准的题库。
+      </p>
+
+      <!-- 性别选择 -->
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem; font-weight:500; letter-spacing:0.06em;">
+        你的性别
+      </p>
+      <div style="display:flex; gap:1rem; margin-bottom:1.8rem;">
+        <button class="gender-btn ${genderCheck('male')}" onclick="selectGender('male')">
+          <span class="gender-icon">🙋‍♂️</span>
+          <span class="gender-label">男生</span>
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:0.3rem;">侧重：改变执行力</div>
+        </button>
+        <button class="gender-btn ${genderCheck('female')}" onclick="selectGender('female')">
+          <span class="gender-icon">🙋‍♀️</span>
+          <span class="gender-label">女生</span>
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:0.3rem;">侧重：独立成长力</div>
+        </button>
+      </div>
+
+      <!-- 年龄段 -->
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.8rem; font-weight:500; letter-spacing:0.06em;">
+        你的年龄段
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:2rem;">
+        ${agesHTML}
+      </div>
+
+      <!-- 按钮组 -->
+      <div style="display:flex; gap:0.8rem; justify-content:space-between;">
+        <button class="btn-main btn-outline" onclick="renderCover()">← 返回</button>
+        <button class="btn-main btn-rose" onclick="startQuiz()" id="start-quiz-btn"
+          style="${!state.gender || !state.age ? 'opacity:0.45; cursor:not-allowed;' : ''}">
+          进入测试 →
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+/* ── 答题页 ── */
+function renderQuestion() {
+  const qs = getQuestions();
+  const q  = qs[state.currentQ];
+  const total = qs.length;
+  const pct  = Math.round((state.currentQ / total) * 100);
+
+  const opts = q.opts.map((o, i) => `
+    <button class="option-btn anim-fade-up anim-delay-${Math.min(i+1, 5)}" onclick="selectOption(${o.score}, this)">
+      <div class="option-letter">${String.fromCharCode(65+i)}</div>
+      <span>${o.text}</span>
+    </button>
+  `).join('');
+
+  const gColor = state.gender === 'male' ? 'var(--blue)' : 'var(--rose)';
+  const gColorS = state.gender === 'male' ? 'var(--blue-s)' : 'var(--rose-s)';
+
+  setHTML(`
+    <div class="card">
+      <!-- 进度 -->
+      ${progressHTML(state.currentQ, total, gColor, 'var(--sage)')}
+
+      <!-- 顶部信息栏 -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem;">
+        <div class="phase-badge" style="background:${gColorS}; color:${gColor}; margin-bottom:0;">
+          <div class="phase-dot" style="background:${gColor};"></div>
+          ${state.gender === 'male' ? '男生专属题库' : '女生专属题库'}
+        </div>
+        <span style="font-size:0.78rem; color:var(--muted); font-weight:500;">
+          ${state.currentQ + 1} <span style="color:var(--border);">/</span> ${total}
+        </span>
+      </div>
+
+      <!-- 维度标签 -->
+      <div class="dimension-tag anim-fade-up" style="background:var(--warm-s); color:var(--warm-d);">
+        ${q.dim}
+      </div>
+
+      <!-- 题目 -->
+      <div class="question-title anim-fade-up">${q.text}</div>
+
+      <!-- 选项 -->
+      <div>${opts}</div>
+    </div>
+  `);
+}
+
+/* ── 结果页 ── */
+function renderResult() {
+  const res = getResult();
+  const maxScore = getQuestions().length * 5;
+  const pctDisplay = Math.min(res.pct, 99);
+  const circumference = 2 * Math.PI * 54; // r=54 => ~339.3
+  const offset = circumference - (pctDisplay / 100) * circumference;
+
+  const tipsHTML = res.tips.map(t => `
+    <div class="tip-row">
+      <div class="tip-icon" style="background:${res.labelBg}; color:${res.labelColor};">${t.icon}</div>
+      <span>${t.text}</span>
+    </div>
+  `).join('');
+
+  // 方法论解析：**xxx** → <strong>
+  const methodFormatted = res.method
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--text); font-weight:600;">$1</strong>');
+
+  setHTML(`
+    <div class="card anim-scale-in">
+
+      <!-- 顶部标签 -->
+      <div style="text-align:center; margin-bottom:1.5rem;">
+        <div class="phase-badge" style="background:${res.labelBg}; color:${res.labelColor}; display:inline-flex; margin-bottom:0;">
+          <div class="phase-dot" style="background:${res.labelColor};"></div>
+          ${res.label}
+        </div>
+      </div>
+
+      <!-- SVG 分数环 -->
+      <div style="display:flex; justify-content:center; margin-bottom:1.5rem;">
+        <div style="position:relative; width:130px; height:130px;">
+          <svg class="score-svg" viewBox="0 0 130 130" width="130" height="130">
+            <circle class="track" cx="65" cy="65" r="54"/>
+            <circle class="fill" cx="65" cy="65" r="54"
+              stroke="url(#ringGrad)"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${offset}"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="${res.ringFrom}"/>
+                <stop offset="100%" stop-color="${res.ringTo}"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <span style="font-family:'Noto Serif SC',serif; font-size:2rem; font-weight:700; color:var(--text); line-height:1;">${pctDisplay}%</span>
+            <span style="font-size:0.68rem; color:var(--muted); margin-top:2px; letter-spacing:0.04em;">挽回概率</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 标题 -->
+      <h2 style="font-family:'Noto Serif SC',serif; text-align:center; font-size:1.2rem; font-weight:600; color:var(--text); margin-bottom:0.5rem;">
+        ${res.headline}
+      </h2>
+      <div class="divider" style="background:${res.labelColor}; margin: 0.8rem auto 1.2rem;"></div>
+
+      <!-- 现状分析 -->
+      <p style="font-size:0.88rem; color:var(--muted); line-height:1.9; margin-bottom:1.4rem; text-align:justify;">
+        ${res.summary}
+      </p>
+
+      <!-- 行动建议 -->
+      <div class="anim-fade-up" style="
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1.3rem;
+      ">
+        <p style="font-size:0.75rem; color:var(--muted); font-weight:500; letter-spacing:0.06em; margin-bottom:0.8rem;">
+          ✦ 行动建议
+        </p>
+        ${tipsHTML}
+      </div>
+
+      <!-- 方法论 -->
+      <div class="method-card anim-fade-up" style="background:${res.labelBg}; margin-bottom:1.6rem;">
+        <p style="font-size:0.75rem; color:${res.labelColor}; font-weight:600; letter-spacing:0.08em; margin-bottom:0.7rem;">
+          📋 实操方法论
+        </p>
+        <p style="font-size:0.875rem; line-height:1.9; color:var(--text-2); text-align:justify;">
+          ${methodFormatted}
+        </p>
+      </div>
+
+      <!-- 分数说明 -->
+      <p style="text-align:center; font-size:0.72rem; color:var(--border); margin-bottom:1.4rem;">
+        总分 ${state.totalScore} 分 / 满分 ${maxScore} 分 · ${state.gender === 'male' ? '男生' : '女生'} 题库 · ${state.age}
+      </p>
+
+      <!-- 按钮 -->
+      <div style="display:flex; gap:0.8rem; justify-content:center;">
+        <button class="btn-main btn-outline" onclick="restart()">重新测试</button>
+        <button class="btn-main btn-rose" onclick="goInfo()">换个参数再测</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ════════════════════════════════════════════════════════
+   ⑦ 交互事件
+════════════════════════════════════════════════════════ */
+
+function goInfo() {
+  state.phase = 'info';
+  renderInfo();
+}
+
+function selectGender(g) {
+  state.gender = g;
+  renderInfo();
+}
+
+function selectAge(a) {
+  state.age = a;
+  renderInfo();
+}
+
+function startQuiz() {
+  if (!state.gender || !state.age) return;
+  state.phase    = 'quiz';
+  state.currentQ = 0;
+  state.scores   = [];
+  state.totalScore = 0;
+  renderQuestion();
+}
+
+function selectOption(score, btn) {
+  // 视觉反馈
+  if (btn) {
+    btn.classList.add('selected-flash');
+    document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+  }
+  setTimeout(() => {
+    state.scores.push(score);
+    state.currentQ++;
+    const qs = getQuestions();
+    if (state.currentQ < qs.length) {
+      renderQuestion();
+    } else {
+      state.totalScore = state.scores.reduce((a, b) => a + b, 0);
+      state.phase = 'result';
+      renderResult();
+    }
+  }, 260);
+}
+
+function restart() {
+  state.phase    = 'cover';
+  state.gender   = null;
+  state.age      = null;
+  state.currentQ = 0;
+  state.scores   = [];
+  state.totalScore = 0;
+  renderCover();
+}
+
+/* ════════════════════════════════════════════════════════
+   ⑧ 初始化
+════════════════════════════════════════════════════════ */
+renderCover();
+</script>
+</body>
+</html>
